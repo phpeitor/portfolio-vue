@@ -35,6 +35,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         inlineDynamicImports: false,
+        // Libraries change far less often than the app: in their own files they stay
+        // cached across deploys and download in parallel with the app code.
+        manualChunks(id) {
+          if (id.includes("node_modules/three")) return "three";
+          if (/node_modules\/(gsap|lenis|howler|vue|@vue)\//.test(id)) return "vendor";
+        },
         assetFileNames: "assets/[hash].[ext]",
         entryFileNames: "chunks/[name]-[hash].js",
         chunkFileNames: "chunks/[hash].js",

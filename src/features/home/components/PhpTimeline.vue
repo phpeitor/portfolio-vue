@@ -12,7 +12,7 @@ import { eras, timeline, type Era } from "../../../content/php-timeline";
 import { createTimelineElephpant, type TimelineElephpant } from "../timeline/timeline-elephpant";
 
 // "My journey with PHP": a pinned, scroll-driven timeline from PHP 5.4 (where I
-// started, at university) to 8.5. Scrolling moves the elePHPant along the track; each
+// started, at university) to 8.6 and Laravel beyond PHP. Scrolling moves the elePHPant along the track; each
 // stop swaps the era card (what I was doing then) and the code window, which shows the
 // same kind of code written in that version's style with the new syntax highlighted.
 
@@ -75,10 +75,11 @@ const bands = computed(() => {
 });
 
 const era = computed(() => eras[stop.value.era]);
+const brand = computed(() => stop.value.brand ?? "PHP");
 
 // Small PHP highlighter for the code window (escaped first, then tokens wrapped).
 const KEYWORDS =
-  "namespace|use|class|enum|case|extends|public|private|protected|readonly|final|const|function|fn|return|new|static|void|true|false|null|if|while|foreach|as|match|default|clone|require|include|echo|yield|set|defined|or|die";
+  "namespace|use|class|enum|case|extends|public|private|protected|readonly|final|const|function|fn|return|new|static|void|true|false|null|if|while|foreach|as|match|default|clone|require|include|echo|yield|set|defined|or|die|pub|mut|func|let|async|await";
 const TOKEN_RE = new RegExp(
   `(\\/\\/.*$|\\/\\*.*?\\*\\/)|('(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*")|(\\$\\w+)|(<\\?php|#\\[[^\\]]*\\])|\\b(${KEYWORDS})\\b|(\\b\\w+(?=\\s*\\())|(\\b[A-Z]\\w*)|(\\b\\d+(?:\\.\\d+)?\\b)|(\\|>|\\?->|\\?\\?=?|<=>|=>|\\.\\.\\.)`,
   "g",
@@ -116,7 +117,10 @@ const measure = () => {
 // Elephant x along the rail follows the scroll progress; it eases there itself and
 // we read its position back every frame for the canvas and the rail offset.
 const tick = () => {
-  if (!elephpant) return;
+  if (!elephpant) {
+    elephantX.value = progress.value * railWidth.value; // no elephant: the fill follows the scroll
+    return;
+  }
   elephpant.setTarget(progress.value * railWidth.value, progress.value > 0.995);
   elephantX.value = elephpant.getPosition();
 };
@@ -127,8 +131,13 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(measure);
   if (trackRef.value) resizeObserver.observe(trackRef.value);
 
-  elephpant = createTimelineElephpant(canvasRef.value, () => prefersReducedMotion.value);
-  elephpant.init();
+  // Without WebGL the timeline still works, just without the walking elePHPant.
+  try {
+    elephpant = createTimelineElephpant(canvasRef.value, () => prefersReducedMotion.value);
+    elephpant.init();
+  } catch {
+    elephpant = null;
+  }
 
   // Drives the progress while the stage is pinned.
   trigger = ScrollTrigger.create({
@@ -190,13 +199,13 @@ onUnmounted(() => {
             class="php-timeline-node"
             :class="{ 'is-active': i === active, 'is-past': i < active }"
             :style="{ left: `${i * spacing}px` }"
-            :aria-label="t('php-journey-go-to', { version: s.version })"
+            :aria-label="t('php-journey-go-to', { version: `${s.brand ?? 'PHP'} ${s.version}` })"
             :aria-current="i === active ? 'step' : undefined"
             @click="goTo(i)"
           >
             <span class="php-timeline-node-dot"></span>
             <span class="php-timeline-node-version">{{ s.version }}</span>
-            <span class="php-timeline-node-year">{{ s.year }}</span>
+            <span v-if="!s.when" class="php-timeline-node-year">{{ s.year }}</span>
           </button>
           <div
             v-for="b in bands"
@@ -213,12 +222,12 @@ onUnmounted(() => {
       <div class="php-timeline-body">
         <Transition name="tl-card" mode="out-in">
           <article :key="active" class="php-timeline-card" :style="{ '--era': era.color }">
-            <span class="php-timeline-card-watermark" aria-hidden="true">{{ stop.version }}</span>
+            <span class="php-timeline-card-watermark" aria-hidden="true">{{ stop.watermark ?? stop.version }}</span>
             <span class="php-timeline-card-era">{{ era.label[lang] }}</span>
             <div class="php-timeline-card-version">
-              <span class="php-timeline-card-php">PHP</span>
+              <span class="php-timeline-card-php">{{ brand }}</span>
               <strong>{{ stop.version }}</strong>
-              <span class="php-timeline-card-year">{{ stop.year }}</span>
+              <span class="php-timeline-card-year">{{ stop.when?.[lang] ?? stop.year }}</span>
             </div>
             <p class="php-timeline-card-story">{{ stop.story[lang] }}</p>
             <div class="php-timeline-card-features">
@@ -234,7 +243,7 @@ onUnmounted(() => {
           <div class="php-timeline-code-bar">
             <span class="php-timeline-code-dots"><i></i><i></i><i></i></span>
             <span class="php-timeline-code-file">{{ stop.file }}</span>
-            <span class="php-timeline-code-badge">PHP {{ stop.version }}</span>
+            <span class="php-timeline-code-badge">{{ brand }} {{ stop.version }}</span>
           </div>
           <Transition name="tl-code" mode="out-in">
             <pre :key="active" class="php-timeline-code-pre"><code><span
@@ -327,7 +336,7 @@ onUnmounted(() => {
       position: absolute;
       top: 0;
       left: -8px;
-      transform: translate(0, -30%) rotate(-4deg);
+      transform: translate(0, -62%) rotate(-4deg);
     }
   }
 
@@ -426,6 +435,7 @@ onUnmounted(() => {
       font-size: 13px;
       font-weight: 700;
       transition: color 0.3s ease;
+      white-space: nowrap; // "Rust · Go" must not wrap onto the year
     }
 
     &-year {
@@ -751,6 +761,36 @@ onUnmounted(() => {
 
     &.is-hidden {
       opacity: 0;
+    }
+  }
+}
+
+// Tall desktop screens: the stage has room to spare, so the story and the code grow
+// to fill it instead of leaving the bottom fifth empty.
+@media (min-width: 1200px) and (min-height: 880px) {
+  .php-timeline {
+    &-sticky {
+      gap: 30px;
+    }
+
+    &-card {
+      gap: 18px;
+    }
+
+    &-card-story {
+      font-size: 19px;
+      max-width: 600px;
+    }
+
+    &-code-bar {
+      font-size: 13px;
+      padding: 12px 16px;
+    }
+
+    &-code-pre {
+      font-size: 15px;
+      line-height: 1.72;
+      padding: 20px 0;
     }
   }
 }

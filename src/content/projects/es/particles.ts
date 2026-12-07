@@ -13,7 +13,7 @@ export default {
   live: "https://particles.david-hckh.com/",
   videoBorder: false,
   description:
-    "Ein experimentelles WebGL-Projekt mit OGL.js, das Partikel mithilfe mathematischer Formeln und Noise-Funktionen animiert.<br/><br/>Die Partikel bewegen sich fließend zwischen verschiedenen 3D-Formen, die ineinander übergehen.",
+    "Un proyecto experimental en WebGL con OGL.js que anima partículas mediante fórmulas matemáticas y funciones de ruido.<br/><br/>Las partículas se mueven con fluidez entre distintas formas 3D que se transforman unas en otras.",
   components: [
     {
       type: "media",

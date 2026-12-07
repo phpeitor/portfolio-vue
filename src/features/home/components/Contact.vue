@@ -35,8 +35,11 @@ onUnmounted(() => {
   padding: var(--space-outer);
   padding-top: var(--space-lg);
 
+  // The footer sits below this section, so at the end of the page the section's top
+  // is that far above the viewport: push the copy down by the same amount, or the
+  // title ends up under the header.
   @include mixins.mq("md") {
-    padding-top: var(--space-xxl);
+    padding-top: calc(var(--space-xxl) + var(--contact-bottom, 0px));
   }
 
   &-content {

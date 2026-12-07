@@ -1,16 +1,22 @@
 // The "My journey with PHP" timeline (features/home/components/PhpTimeline.vue): the
-// key PHP releases from 5.4 (where it all started, at university) to 8.5. Each
+// key PHP releases from 5.4 (where it all started, at university) to 8.6, plus a
+// closing stop for Laravel beyond PHP (Laravel Rust and Laravel Go). Each
 // stop has its headline features, what I was doing in that era, and a short snippet
 // in that version's style. `hl` marks the snippet lines that show the new syntax.
 // Keep code lines under ~46 characters (the code window's width on a laptop).
 
-export type Era = "pure" | "composer" | "libraries" | "cms" | "laravel" | "symfony" | "today";
+export type Era = "pure" | "composer" | "libraries" | "cms" | "laravel" | "symfony" | "today" | "beyond";
 
 type Copy = { es: string; en: string };
 
 export type TimelineStop = {
   version: string;
+  brand?: string; // shown before the version; defaults to "PHP"
+  watermark?: string; // big faded text behind the card; defaults to the version
   year: number;
+  // Set when the stop shares its year with the previous one: the rail then shows no
+  // year under it (a year must not repeat along the line) and the card shows this.
+  when?: Copy;
   era: Era;
   features: string[]; // short, code-like: shown as chips
   story: Copy;
@@ -27,6 +33,7 @@ export const eras: Record<Era, { label: Copy; color: string }> = {
   laravel: { label: { es: "Laravel", en: "Laravel" }, color: "#ff2d20" },
   symfony: { label: { es: "Symfony", en: "Symfony" }, color: "#2d2a24" },
   today: { label: { es: "Hoy", en: "Today" }, color: "#ff8400" },
+  beyond: { label: { es: "Era IA", en: "AI era" }, color: "#00add8" },
 };
 
 export const timeline: TimelineStop[] = [
@@ -248,11 +255,11 @@ if (json_validate($payload)) { /* ... */ }`,
   {
     version: "8.5",
     year: 2025,
-    era: "today",
+    era: "laravel",
     features: ["|> pipe", "clone with", "array_last()", "URI"],
     story: {
-      es: "Hoy: PHP 8.5 con Laravel, Symfony y FrankenPHP. De aquel PHP 5.4 sin Composer hasta aquí; y lo sigo disfrutando como el primer día.",
-      en: "Today: PHP 8.5 with Laravel, Symfony and FrankenPHP. From that PHP 5.4 with no Composer to here, and I still enjoy it like day one.",
+      es: "PHP 8.5 en producción con Laravel, Symfony y FrankenPHP. El operador pipe y clone with dejaron mis servicios más cortos y más fáciles de leer.",
+      en: "PHP 8.5 in production with Laravel, Symfony and FrankenPHP. The pipe operator and clone with made my services shorter and easier to read.",
     },
     file: "slug.php",
     code: `<?php
@@ -265,5 +272,55 @@ $last = array_last($orders);
 
 $copy = clone($order, ['status' => 'paid']);`,
     hl: [2, 3, 4, 6, 8],
+  },
+  {
+    version: "8.6",
+    year: 2026,
+    era: "today",
+    features: ["f(?, ...)", "clamp()", "Time\\Duration", "Io\\Poll"],
+    story: {
+      es: "Hoy: PHP 8.6, con aplicación parcial de funciones y clamp() nativo. De aquel PHP 5.4 sin Composer hasta aquí; y lo sigo disfrutando como el primer día.",
+      en: "Today: PHP 8.6, with partial function application and a native clamp(). From that PHP 5.4 with no Composer to here, and I still enjoy it like day one.",
+    },
+    file: "slug.php",
+    code: `<?php
+$dashes = str_replace(' ', '-', ?);
+
+$slug = $title
+    |> trim(...)
+    |> strtolower(...)
+    |> $dashes;
+
+$stock = clamp($qty, 0, 100);`,
+    hl: [1, 6, 8],
+  },
+  {
+    version: "Rust · Go",
+    brand: "Laravel",
+    watermark: "Go",
+    year: 2026,
+    when: { es: "dic 2026", en: "Dec 2026" },
+    era: "beyond",
+    features: ["laravel new --rust", "laravel new --go", "Laravel PHP ♥"],
+    story: {
+      es: "Laravel ya no es solo PHP: en diciembre de 2026 llegaron Laravel Rust (beta) y Laravel Go, frameworks nativos con las convenciones de siempre. Laravel PHP sigue vigente; yo sumo lenguajes a la caja de herramientas.",
+      en: "Laravel is no longer PHP-only: December 2026 brought Laravel Rust (beta) and Laravel Go, native frameworks with the conventions we know. Laravel PHP is still fully supported; I just add languages to the toolbox.",
+    },
+    file: "web.rs · web.go",
+    code: `// Laravel Rust
+use laravel::prelude::*;
+
+pub fn routes(route: &mut Router) {
+    route.get("/posts", posts::index);
+}
+
+// Laravel Go
+func Web(
+    route *routing.Router,
+    cfg *config.Config,
+) {
+    route.Get("/posts", posts.Index)
+}`,
+    hl: [3, 4, 8, 9, 10, 11, 12],
   },
 ];

@@ -13,6 +13,11 @@ let instance: WebGLRenderer | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let visible = true;
 let isActive = false;
+// The canvas is only on screen in the hero/about and contact sections. Through the
+// PHP timeline and the projects (thousands of px of scroll) it is far off screen, so
+// rendering there is pure GPU/battery waste: skip it until the canvas comes back.
+let inViewport = true;
+let viewportObserver: IntersectionObserver | null = null;
 
 const emptyVector = new Vector3();
 
@@ -24,6 +29,17 @@ const init = (_canvas: HTMLCanvasElement | null) => {
     antialias: true,
     alpha: false,
   });
+
+  if (canvas && "IntersectionObserver" in window) {
+    viewportObserver = new IntersectionObserver(
+      (entries) => {
+        inViewport = entries[entries.length - 1]?.isIntersecting ?? true;
+      },
+      // Start again a little before it scrolls in, so the first visible frame is fresh.
+      { rootMargin: "300px 0px" },
+    );
+    viewportObserver.observe(canvas);
+  }
 
   gsap.ticker.add(tick);
   threeSizes.on("resize", resize);
@@ -49,7 +65,7 @@ const tick = () => {
     visible = shouldBeVisible;
   }
 
-  if (!instance || !shouldBeVisible) return;
+  if (!instance || !shouldBeVisible || !inViewport) return;
 
   if (sceneWeights.about > 0.001) {
     renderTarget.render();
@@ -111,6 +127,9 @@ const destroy = () => {
   if (!instance) return;
   instance.dispose();
   gsap.ticker.remove(tick);
+  viewportObserver?.disconnect();
+  viewportObserver = null;
+  inViewport = true;
   instance = null;
   visible = true;
 };
