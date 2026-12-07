@@ -107,7 +107,7 @@ import AppearingText from "../../../components/AppearingText.vue";
     bottom: 0;
     right: -16px;
     z-index: 10;
-    transform: rotate(-5deg) translate(0, 90%);
+    transform: rotate(-5deg) translate(0, 118%);
 
     @include mixins.mq("sm") {
       right: -24px;

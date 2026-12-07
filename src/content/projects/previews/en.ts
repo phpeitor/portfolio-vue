@@ -42,6 +42,6 @@ export default [
     title: "KinderVianney",
     slug: "kindervianney",
     thumbnail: thumbnailPokedex,
-    description: "Open-source learning project",
+    description: "School website",
   },
 ] as const satisfies ProjectPreview[];

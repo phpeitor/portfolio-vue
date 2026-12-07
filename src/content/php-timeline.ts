@@ -303,8 +303,8 @@ $stock = clamp($qty, 0, 100);`,
     era: "beyond",
     features: ["laravel new --rust", "laravel new --go", "Laravel PHP ♥"],
     story: {
-      es: "Laravel ya no es solo PHP: en diciembre de 2026 llegaron Laravel Rust (beta) y Laravel Go, frameworks nativos con las convenciones de siempre. Laravel PHP sigue vigente; yo sumo lenguajes a la caja de herramientas.",
-      en: "Laravel is no longer PHP-only: December 2026 brought Laravel Rust (beta) and Laravel Go, native frameworks with the conventions we know. Laravel PHP is still fully supported; I just add languages to the toolbox.",
+      es: "Laravel ya no es solo PHP: en diciembre de 2026 llegaron Laravel Rust (beta) y Laravel Go, frameworks nativos con las convenciones de siempre, y Agent Kit para crear agentes de IA. Laravel PHP sigue vigente; yo sumo lenguajes a la caja de herramientas.",
+      en: "Laravel is no longer PHP-only: December 2026 brought Laravel Rust (beta) and Laravel Go, native frameworks with the conventions we know, plus Agent Kit for building AI agents. Laravel PHP is still fully supported; I just add languages to the toolbox.",
     },
     file: "web.rs · web.go",
     code: `// Laravel Rust
