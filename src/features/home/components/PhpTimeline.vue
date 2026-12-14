@@ -224,7 +224,7 @@ onUnmounted(() => {
           <article :key="active" class="php-timeline-card" :style="{ '--era': era.color }">
             <span class="php-timeline-card-watermark" aria-hidden="true">{{ stop.watermark ?? stop.version }}</span>
             <span class="php-timeline-card-era">{{ era.label[lang] }}</span>
-            <div class="php-timeline-card-version">
+            <div class="php-timeline-card-version" :class="{ 'is-long': !!stop.brand }">
               <span class="php-timeline-card-php">{{ brand }}</span>
               <strong>{{ stop.version }}</strong>
               <span class="php-timeline-card-year">{{ stop.when?.[lang] ?? stop.year }}</span>
@@ -885,6 +885,196 @@ onUnmounted(() => {
 }
 
 // Syntax colours (One Dark, like the monitor in the room).
+// A named stop ("Laravel Rust · Go") is much wider than "PHP 8.6": smaller, one line.
+.php-timeline-card-version.is-long {
+  flex-wrap: wrap;
+
+  strong {
+    font-size: 30px;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 840px) {
+    strong {
+      font-size: 46px;
+    }
+  }
+}
+
+// Below md the scroll hint lands on top of the code window; touch users scroll anyway.
+@media (max-width: 839px) {
+  .php-timeline-hint {
+    display: none;
+  }
+}
+
+// Small phones (360×640 and the like): everything a little tighter, so the code
+// window keeps most of its lines instead of being cut after the story.
+@media (max-width: 839px) and (max-height: 700px) and (orientation: portrait) {
+  .php-timeline {
+    &-sticky {
+      padding-top: 62px;
+      gap: 8px;
+    }
+
+    &-track {
+      height: 132px;
+    }
+
+    &-elephpant {
+      bottom: 63px;
+      width: 92px;
+      height: 76px;
+    }
+
+    &-body {
+      gap: 8px;
+    }
+
+    &-card {
+      gap: 5px;
+
+      &-watermark {
+        display: none;
+      }
+
+      &-version strong {
+        font-size: 34px;
+      }
+
+      &-story {
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+    }
+
+    &-code-bar {
+      padding: 7px 12px;
+      font-size: 11px;
+    }
+
+    &-code-pre {
+      font-size: 10px;
+      line-height: 1.5;
+      padding: 8px 0;
+    }
+  }
+
+  .php-timeline-card-version.is-long strong {
+    font-size: 26px;
+  }
+}
+
+// Portrait tablets: the stage is much taller than its content. Let the code window
+// take its natural height (not stretch into an empty dark box), centre the block and
+// use the room for larger text.
+@media (min-width: 600px) and (max-width: 1199px) and (min-height: 900px) and (orientation: portrait) {
+  .php-timeline {
+    &-sticky {
+      justify-content: center;
+    }
+
+    &-body {
+      flex: 0 1 auto;
+      grid-template-rows: auto auto;
+    }
+
+    &-card-story {
+      font-size: 18px;
+      max-width: none;
+    }
+
+    &-code-pre {
+      font-size: 15px;
+      line-height: 1.7;
+    }
+  }
+}
+
+// Phones in landscape (~390 px tall): the stage only fits if everything shrinks and
+// the story and the code sit side by side. Without this only the track was visible.
+@media (orientation: landscape) and (max-height: 500px) {
+  .php-timeline {
+    &-sticky {
+      padding-top: 36px; // the title shares the header's row, right of the logo
+      padding-bottom: 8px;
+      gap: 4px;
+    }
+
+    &-head {
+      padding-left: 56px;
+    }
+
+    &-lead,
+    &-title-banner,
+    &-hint {
+      display: none;
+    }
+
+    &-title {
+      padding-top: 0;
+    }
+
+    &-title-copy {
+      font-size: 20px;
+    }
+
+    &-track {
+      height: 112px;
+    }
+
+    &-elephpant {
+      bottom: 69px;
+      width: 64px;
+      height: 52px;
+    }
+
+    &-body {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-rows: minmax(0, 1fr);
+      align-items: start;
+      gap: 16px;
+    }
+
+    &-card {
+      gap: 4px;
+
+      &-watermark,
+      &-features {
+        display: none;
+      }
+
+      &-php {
+        font-size: 16px;
+      }
+
+      &-version strong {
+        font-size: 28px;
+      }
+
+      &-story {
+        font-size: 12px;
+        line-height: 1.38;
+      }
+    }
+
+    &-code-bar {
+      padding: 5px 10px;
+      font-size: 10px;
+    }
+
+    &-code-pre {
+      font-size: 9.5px;
+      line-height: 1.36;
+      padding: 6px 0;
+    }
+  }
+
+  .php-timeline-card-version.is-long strong {
+    font-size: 22px;
+  }
+}
+
 .php-timeline-code-pre :deep(.tk-c) {
   color: #7f848e;
   font-style: italic;

@@ -84,4 +84,21 @@ onUnmounted(() => {
     }
   }
 }
+
+// Phones in landscape: a small title in the free top-left corner; the camera also
+// slides the scene to the right there (three/core/camera.ts) so nothing sits under it.
+@media (orientation: landscape) and (max-height: 500px) {
+  .contact {
+    padding-top: calc(60px + var(--contact-bottom, 0px));
+
+    &-content {
+      padding-top: 0;
+      gap: var(--space-sm);
+    }
+
+    &-title {
+      font-size: 28px;
+    }
+  }
+}
 </style>
