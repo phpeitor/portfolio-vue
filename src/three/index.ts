@@ -15,7 +15,15 @@ const init = (_canvas: HTMLCanvasElement) => {
     threeSizes.init(_canvas);
     camera.init();
     renderTarget.init();
-    renderer.init(canvas);
+    // No WebGL (blocked by policy, old GPU, context limit): keep the page usable with
+    // static pictures of the scenes instead (assets/styles/no-webgl.css).
+    try {
+      renderer.init(canvas);
+    } catch (error) {
+      console.warn("WebGL unavailable, using the static fallback.", error);
+      document.documentElement.classList.add("no-webgl");
+      return;
+    }
 
     objects.init();
     raycast.init();

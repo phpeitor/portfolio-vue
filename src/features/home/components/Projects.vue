@@ -66,7 +66,7 @@ onMounted(loadPreviews);
   padding-bottom: 96px;
 
   @include mixins.mq("md") {
-    padding-top: 144px;
+    padding-top: 96px; // the pinned timeline above already ends with free space
     padding-bottom: 144px;
     gap: var(--space-xxl);
   }
@@ -85,7 +85,7 @@ onMounted(loadPreviews);
     }
 
     @include mixins.mq("lg") {
-      grid-column: 3 / 8;
+      grid-column: 2 / 8; // same left edge as the contact copy
     }
 
     &-copy {
@@ -148,7 +148,7 @@ onMounted(loadPreviews);
 
     @include mixins.mq("lg") {
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      grid-column: 3 / span 8;
+      grid-column: 2 / span 10;
     }
 
     @include mixins.mq("xl") {

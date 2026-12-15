@@ -107,7 +107,8 @@ import AppearingText from "../../../components/AppearingText.vue";
     bottom: 0;
     right: -16px;
     z-index: 10;
-    transform: rotate(-5deg) translate(0, 65%);
+    white-space: nowrap; // two lines would cover the name (seen at 1024×1366)
+    transform: rotate(-5deg) translate(0, 118%);
 
     @include mixins.mq("sm") {
       right: -24px;
@@ -117,6 +118,12 @@ import AppearingText from "../../../components/AppearingText.vue";
     @include mixins.mq("lg") {
       right: -32px;
       transform: rotate(-5deg) translate(0, 80%);
+    }
+
+    // Portrait tablets and phones in landscape: the name is small next to the banner,
+    // so the banner hangs fully below it instead of covering its lower half.
+    @media (orientation: portrait) and (min-width: 480px), (orientation: landscape) and (max-height: 500px) {
+      transform: rotate(-5deg) translate(0, 108%);
     }
   }
 }

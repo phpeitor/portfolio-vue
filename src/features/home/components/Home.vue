@@ -160,7 +160,7 @@ watch(
       </div>
       <PhpTimeline id="php-journey" />
       <Projects id="projects" @loaded="handleProjectsLoaded" />
-      <div ref="contactRef" class="home-contact">
+      <div ref="contactRef" class="home-contact" :style="{ '--contact-bottom': `${contactBottom}px` }">
         <Contact id="contact" v-if="projectsLoaded" />
       </div>
       <Footer :withSocial="false"></Footer>

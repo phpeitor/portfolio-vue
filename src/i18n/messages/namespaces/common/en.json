@@ -10,7 +10,7 @@
   "peru": "Peru",
   "get-in-touch": "Get in touch",
   "go-to": "Go to",
-  "job-title": "Web Developer",
+  "job-title": "Full Stack Developer",
   "lets-work-together": "Let's work<br/>together!",
   "legal": "Legal Notice",
   "live-view": "Live View",
@@ -34,9 +34,9 @@
   "switch-to": "Switch to",
   "whatsapp-message": "Hi Alejandro! I saw your portfolio and would like to talk.",
   "php-journey": "My journey with PHP",
-  "php-journey-banner": "5.4 → 8.5",
-  "php-journey-lead": "I started at university with PHP 5.4, no Composer and no framework. Scroll to walk with me through every release up to PHP 8.5.",
+  "php-journey-banner": "5.4 → 8.6",
+  "php-journey-lead": "I started at university with PHP 5.4, no Composer and no framework. Scroll to walk with me through every release up to PHP 8.6, and beyond.",
   "php-journey-new": "What's new",
   "php-journey-scroll": "Scroll to move forward",
-  "php-journey-go-to": "Go to PHP {version}"
+  "php-journey-go-to": "Go to {version}"
 }

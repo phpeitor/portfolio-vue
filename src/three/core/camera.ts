@@ -19,6 +19,9 @@ const contactFocus = {
   landscape: new Vector3(0, -10.5, 0),
 };
 
+const CONTACT_SHORT_SHIFT = 2.3;
+const contactFocusShifted = new Vector3();
+
 const instance = new PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.01, 100);
 
 const parallaxGroup = new Group();
@@ -69,6 +72,16 @@ const calculateContactTransform = () => {
   if (isLandscape && isMd) {
     instance.position.y += inProgress * 4;
     instance.position.y -= outProgress * 4;
+  }
+
+  // Phones in landscape: slide the scene to the right, clear of the title and the
+  // social links in the top-left corner.
+  if (isLandscape && window.innerHeight < 500) {
+    instance.position.x -= CONTACT_SHORT_SHIFT;
+    contactFocusShifted.copy(contactFocus[breakpoint]);
+    contactFocusShifted.x -= CONTACT_SHORT_SHIFT;
+    instance.lookAt(contactFocusShifted);
+    return;
   }
 
   instance.lookAt(contactFocus[breakpoint]);

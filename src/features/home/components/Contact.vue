@@ -35,8 +35,11 @@ onUnmounted(() => {
   padding: var(--space-outer);
   padding-top: var(--space-lg);
 
+  // The footer sits below this section, so at the end of the page the section's top
+  // is that far above the viewport: push the copy down by the same amount, or the
+  // title ends up under the header.
   @include mixins.mq("md") {
-    padding-top: var(--space-xxl);
+    padding-top: calc(var(--space-xxl) + var(--contact-bottom, 0px));
   }
 
   &-content {
@@ -78,6 +81,23 @@ onUnmounted(() => {
 
     @include mixins.mq("xl") {
       font-size: min(var(--font-size-title-xl), 16cqi);
+    }
+  }
+}
+
+// Phones in landscape: a small title in the free top-left corner; the camera also
+// slides the scene to the right there (three/core/camera.ts) so nothing sits under it.
+@media (orientation: landscape) and (max-height: 500px) {
+  .contact {
+    padding-top: calc(60px + var(--contact-bottom, 0px));
+
+    &-content {
+      padding-top: 0;
+      gap: var(--space-sm);
+    }
+
+    &-title {
+      font-size: 28px;
     }
   }
 }

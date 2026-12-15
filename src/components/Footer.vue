@@ -182,6 +182,14 @@ const closeModal = () => {
 
   &-link {
     font-weight: 700;
+    position: relative;
+
+    // The text is only ~19 px tall: widen the tap area without moving anything.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -10px -6px;
+    }
   }
 
   &-credits {

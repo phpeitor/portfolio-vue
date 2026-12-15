@@ -1,0 +1,29 @@
+/* Static fallback when WebGL is unavailable (see three/index.ts): pictures of the hero
+   and contact scenes, and a flat "lab" backdrop for the about section. */
+.no-webgl .three-canvas,
+.no-webgl .php-timeline-elephpant {
+  display: none;
+}
+
+.no-webgl .intro-hero {
+  background: #f5efe6 url("../fallback/hero-landscape.webp") right bottom / cover no-repeat;
+}
+
+.no-webgl .intro-sticky {
+  background: radial-gradient(circle at 50% 62%, #0a6cc4 0%, #06308a 48%, #041a5c 100%);
+}
+
+.no-webgl .contact {
+  background: #e9ded0 url("../fallback/contact-landscape.webp") center bottom / cover no-repeat;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .no-webgl .intro-hero {
+    background-image: url("../fallback/hero-portrait.webp");
+    background-position: center bottom;
+  }
+
+  .no-webgl .contact {
+    background-image: url("../fallback/contact-portrait.webp");
+  }
+}

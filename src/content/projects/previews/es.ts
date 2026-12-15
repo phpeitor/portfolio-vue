@@ -12,36 +12,36 @@ export default [
     title: "Cotix360",
     slug: "cotix360",
     thumbnail: thumbnailStreakon,
-    description: "App Cotizaciones",
+    description: "App de cotizaciones",
   },
   {
     title: "Xintra",
     slug: "xintra",
     thumbnail: thumbnailCubeWar,
-    description: "TicketWeb-App",
+    description: "App web de tickets",
   },
   {
     title: "Elephpant",
     slug: "elephpant",
     thumbnail: thumbnailQuibbo,
-    description: "Multiplayer-Gaming-Plattform",
+    description: "Plataforma de juegos multijugador",
   },
   {
     title: "MotherDay",
     slug: "motherday",
     thumbnail: thumbnailSharkie,
-    description: "Interactive Landingpage",
+    description: "Landing page interactiva",
   },
   /**  {
-    title: "WebGL Partikel",
+    title: "Partículas WebGL",
     slug: "particles",
     thumbnail: thumbnailParticles,
-    description: "Dynamische 3D Partikel",
+    description: "Partículas 3D dinámicas",
   }, */
   {
     title: "KinderVianney",
     slug: "kindervianney",
     thumbnail: thumbnailPokedex,
-    description: "Open-Source School",
+    description: "Sitio web de colegio",
   },
 ] as const satisfies ProjectPreview[];
