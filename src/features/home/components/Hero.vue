@@ -1,9 +1,36 @@
-<script setup>
+<script setup lang="ts">
+import { ref, watch } from "vue";
+import gsap from "gsap";
 import Button from "../../../components/Button.vue";
 import Banner from "../../../components/Banner.vue";
 import { preloaderVisible } from "../../../composables/usePreloader";
+import { lenis } from "../../../composables/useScroll";
+import { getWhatsAppUrl } from "../../../content/contact";
 import { t } from "../../../i18n/utils/translate";
-import AppearingText from "../../../components/AppearingText.vue";
+import { prefersReducedMotion } from "../../../utils/motion";
+
+const PHP_SINCE = 2012;
+const years = new Date().getFullYear() - PHP_SINCE;
+const metaRef = ref<HTMLElement | null>(null);
+
+const goToProjects = () => {
+  if (lenis.value) lenis.value.scrollTo("#projects");
+  else document.querySelector("#projects")?.scrollIntoView();
+};
+
+// The lead and the actions come in after the name's banner.
+watch(
+  [preloaderVisible, metaRef],
+  ([loading, meta]) => {
+    if (loading || !meta || prefersReducedMotion.value) return;
+    gsap.fromTo(
+      meta.children,
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.09, delay: 0.55 },
+    );
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -13,6 +40,21 @@ import AppearingText from "../../../components/AppearingText.vue";
         <div class="hero-content-copys">
           <h1 class="hero-title">Alejandro<br />Montalván</h1>
           <Banner class="hero-banner" :copy="t('job-title')" v-if="!preloaderVisible" animated />
+        </div>
+        <div class="hero-meta" ref="metaRef">
+          <p class="hero-lead">{{ t("hero-lead", { years: String(years) }) }}</p>
+          <div class="hero-actions">
+            <Button variant="accent" data-hoversound="hover" @click="goToProjects">{{ t("hero-cta-projects") }}</Button>
+            <Button
+              variant="theme"
+              renderAs="a"
+              :href="getWhatsAppUrl()"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-hoversound="hover"
+              >{{ t("hero-cta-talk") }}</Button
+            >
+          </div>
         </div>
       </div>
     </div>
@@ -54,6 +96,7 @@ import AppearingText from "../../../components/AppearingText.vue";
       align-items: center;
       justify-content: center;
       width: fit-content;
+      text-align: center;
       position: relative;
       left: 50%;
       transform: translateX(-50%);
@@ -63,10 +106,13 @@ import AppearingText from "../../../components/AppearingText.vue";
         transform: translateX(0);
         grid-column: 2 / 13;
         width: fit-content;
+        align-items: flex-start;
+        text-align: left;
       }
     }
 
     &-copys {
+      position: relative; // the banner hangs from the name, not from the whole block
       display: flex;
       flex-direction: column;
       gap: var(--space-sm);
@@ -79,6 +125,58 @@ import AppearingText from "../../../components/AppearingText.vue";
     &-button {
       width: fit-content;
     }
+  }
+
+  &-meta {
+    // Small portrait phones and phones in landscape: the desk needs all the room.
+    @media (orientation: portrait) and (max-width: 479px), (orientation: landscape) and (max-height: 500px) {
+      display: none !important;
+    }
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    max-width: min(30rem, calc(var(--svw) * 100 - 2 * var(--space-outer)));
+    align-items: center;
+    // Clears the banner that hangs below the name.
+    margin-top: 34px;
+
+    @include mixins.landscape {
+      align-items: flex-start;
+    }
+
+    @include mixins.mq("lg") {
+      margin-top: 40px;
+    }
+  }
+
+  &-lead {
+    font-size: var(--font-size-md);
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--color-text-300);
+    text-wrap: pretty;
+
+    @include mixins.mq("lg") {
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  &-actions {
+    display: flex;
+    justify-content: center;
+
+    // Portrait phones and tablets: the desk fills the lower half, keep it clear.
+    @media (orientation: portrait) and (max-width: 839px) {
+      display: none;
+    }
+
+    @include mixins.landscape {
+      justify-content: flex-start;
+    }
+
+    flex-wrap: wrap;
+    gap: var(--space-sm);
   }
 
   &-title {

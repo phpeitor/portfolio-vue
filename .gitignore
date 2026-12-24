@@ -26,3 +26,6 @@ dist-ssr
 # Capturas
 .capturas/*
 .claude
+# Builds swapped in by scripts/refresh-github.sh
+dist.new
+dist.old

@@ -3,6 +3,25 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { transitions } from "../../../animations";
 import { t } from "../../../i18n/utils/translate";
 import Social from "../../../components/Social.vue";
+import Button from "../../../components/Button.vue";
+import { getWhatsAppUrl } from "../../../content/contact";
+import { social } from "../../../content/social";
+
+const EMAIL = social.find((s) => s.name === "mail")!.url.replace("mailto:", "");
+const copied = ref(false);
+let copiedTimer = 0;
+
+// Copies the address; if the browser refuses, the mail app opens instead.
+const copyEmail = async () => {
+  try {
+    await navigator.clipboard.writeText(EMAIL);
+    copied.value = true;
+    window.clearTimeout(copiedTimer);
+    copiedTimer = window.setTimeout(() => (copied.value = false), 2400);
+  } catch {
+    window.location.href = `mailto:${EMAIL}`;
+  }
+};
 
 const contactElement = ref<HTMLElement | null>(null);
 
@@ -13,6 +32,7 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  window.clearTimeout(copiedTimer);
   transitions.contact.destroy();
 });
 </script>
@@ -21,7 +41,26 @@ onUnmounted(() => {
   <div class="contact grid" ref="contactElement">
     <div class="contact-content">
       <h2 class="contact-title" v-html="t('lets-work-together')"></h2>
-      <Social variant="background" />
+      <p class="contact-lead">{{ t("contact-lead") }}</p>
+      <div class="contact-actions">
+        <Button
+          variant="accent"
+          size="lg"
+          renderAs="a"
+          :href="getWhatsAppUrl()"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-hoversound="hover"
+          ><span class="contact-long">{{ t("contact-whatsapp") }}</span
+          ><span class="contact-short">WhatsApp</span></Button
+        >
+        <Button variant="theme" size="lg" class="contact-copy" data-hoversound="hover" @click="copyEmail">
+          <span>{{ copied ? t("contact-copied") : t("contact-copy-email") }}</span>
+          <svg v-if="copied" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </Button>
+        <span class="contact-status" role="status">{{ copied ? `${t("contact-copied")}: ${EMAIL}` : "" }}</span>
+        <Social class="contact-social" variant="background" />
+      </div>
     </div>
   </div>
 </template>
@@ -63,8 +102,76 @@ onUnmounted(() => {
     }
 
     @include mixins.mq("lg") {
-      grid-column: 2 / 6;
+      grid-column: 2 / 7;
     }
+  }
+
+  &-lead {
+    max-width: 44ch;
+
+    // Phones and short screens: the avatar and the elephant stand right under the copy.
+    @media (max-width: 839px), (max-height: 959px) {
+      display: none;
+    }
+
+    font-size: var(--font-size-lg);
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--color-text-300);
+    text-wrap: pretty;
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  &-short {
+    display: none;
+  }
+
+  // Short desktop screens: button and icons share one row above the elephant.
+  @media (min-width: 840px) and (max-height: 959px) {
+    &-long {
+      display: none;
+    }
+
+    &-short {
+      display: inline;
+    }
+  }
+
+  &-social {
+    @include mixins.mq("lg") {
+      margin-left: var(--space-xs);
+    }
+  }
+
+  &-copy {
+    gap: 8px;
+
+    @media (max-width: 839px), (max-height: 959px) {
+      display: none; // the mail icon is right there
+    }
+
+    svg {
+      width: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  &-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
   // Capped at 16cqi so the longest word ("Trabajemos" is ~5.6em wide) always fits
@@ -98,6 +205,10 @@ onUnmounted(() => {
 
     &-title {
       font-size: 28px;
+    }
+
+    &-lead {
+      display: none;
     }
   }
 }
