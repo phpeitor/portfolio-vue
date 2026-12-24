@@ -3,12 +3,15 @@ import Link from "../../../components/Link.vue";
 import Notch from "../../../components/Notch.vue";
 import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
 import gsap from "gsap";
-import { onMounted, onUnmounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ButtonRound from "../../../components/ButtonRound.vue";
 import { t } from "../../../i18n/utils/translate";
 import { social } from "../../../content/social";
 import Plus from "../../../components/icons/Plus.vue";
+import Tag from "../../../components/Tag.vue";
+import { projectModules, projectSlugToId } from "../../../content/projects";
+import { locale } from "../../../i18n/store";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -19,6 +22,28 @@ const imageRef = ref<HTMLImageElement | null>(null);
 const props = defineProps<{
   preview?: ProjectPreview;
 }>();
+
+// The stack comes from the project page itself, so the card never disagrees with it.
+const tags = computed(() => {
+  const slug = props.preview?.slug as keyof typeof projectSlugToId | undefined;
+  if (!slug) return [];
+  const modules = projectModules[(locale.value ?? "es") as keyof typeof projectModules];
+  return modules?.[projectSlugToId[slug]]?.default?.tags ?? [];
+});
+
+// Tilts the picture a little towards the pointer.
+const tilt = (event: PointerEvent) => {
+  const el = event.currentTarget as HTMLElement;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--tilt-x", `${((event.clientY - rect.top) / rect.height - 0.5) * -6}deg`);
+  el.style.setProperty("--tilt-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 8}deg`);
+  el.style.setProperty("--glare-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+};
+const untilt = (event: PointerEvent) => {
+  const el = event.currentTarget as HTMLElement;
+  el.style.setProperty("--tilt-x", "0deg");
+  el.style.setProperty("--tilt-y", "0deg");
+};
 
 onMounted(async () => {
   if (!wrapperRef.value || ScrollTrigger.isInViewport(wrapperRef.value)) {
@@ -54,6 +79,8 @@ onUnmounted(() => {
     data-sound="click"
     data-hoversound="hover"
     v-if="props.preview"
+    @pointermove="tilt"
+    @pointerleave="untilt"
   >
     <div class="preview-card-top" ref="wrapperRef">
       <div class="preview-card-image-wrapper">
@@ -76,6 +103,9 @@ onUnmounted(() => {
         <h3 class="preview-card-title">{{ props.preview.title }}</h3>
         <p class="preview-card-description">{{ props.preview.description }}</p>
       </div>
+      <ul v-if="tags.length" class="preview-card-tags" :aria-label="t('stack')">
+        <li v-for="tag in tags" :key="tag"><Tag :variant="tag" /></li>
+      </ul>
     </div>
   </Link>
 
@@ -133,8 +163,14 @@ onUnmounted(() => {
   &-content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
+    gap: var(--space-sm);
     padding-top: var(--space-xs);
+  }
+
+  &-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 
   &-overlay {
@@ -187,15 +223,36 @@ onUnmounted(() => {
     object-fit: cover;
 
     &-container {
-      transition: transform 0.1s ease-in-out;
-      transform: scale(calc(1 + var(--hover) * 0.02));
+      transition: transform 0.5s var(--ease-power2-out);
+      transform: scale(calc(1 + var(--hover) * 0.05));
       aspect-ratio: 16/9;
     }
 
     &-wrapper {
+      position: relative;
       border-radius: var(--radius-lg);
       overflow: hidden;
       background-color: var(--color-beige-500);
+      transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 0.35s var(--ease-power2-out), box-shadow 0.35s ease;
+      box-shadow: 0 calc(var(--hover) * 18px) calc(var(--hover) * 40px) -16px rgba(45, 42, 36, 0.45);
+
+      // Soft glare that follows the pointer.
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          circle at var(--glare-x, 50%) 0%,
+          rgba(255, 255, 255, calc(var(--hover) * 0.28)),
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+      }
     }
   }
 
