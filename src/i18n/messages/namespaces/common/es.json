@@ -67,5 +67,10 @@
   "contact-whatsapp": "Escríbeme por WhatsApp",
   "contact-copy-email": "Copiar correo",
   "contact-copied": "Correo copiado",
-  "stack": "Tecnologías"
+  "stack": "Tecnologías",
+  "lightbox-image": "Imagen ampliada",
+  "lightbox-close": "Cerrar",
+  "lightbox-prev": "Imagen anterior",
+  "lightbox-next": "Imagen siguiente",
+  "lightbox-open": "Ampliar imagen"
 }
