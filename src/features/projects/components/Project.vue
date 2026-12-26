@@ -6,6 +6,7 @@ import { projectModules } from "../../../content/projects";
 import { projectSlugToId } from "../../../content/projects";
 import ProjectContent from "./ProjectContent.vue";
 import Footer from "../../../components/Footer.vue";
+import Lightbox from "../../../components/Lightbox.vue";
 import { locale } from "../../../i18n/store";
 import { lenis } from "../../../composables/useScroll";
 
@@ -66,6 +67,7 @@ watch(
       />
       <Footer :class="['project-footer', `project-${recentProjectId}`]"></Footer>
     </div>
+    <Lightbox />
   </div>
 </template>
 

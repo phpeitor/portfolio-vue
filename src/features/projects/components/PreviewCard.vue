@@ -31,6 +31,38 @@ const tags = computed(() => {
   return modules?.[projectSlugToId[slug]]?.default?.tags ?? [];
 });
 
+// A wave runs through the picture when the pointer comes in: an SVG displacement
+// filter whose strength rises and falls. The filter is only attached while it moves.
+const uid = Math.random().toString(36).slice(2, 8);
+const displacementRef = ref<SVGFEDisplacementMapElement | null>(null);
+const turbulenceRef = ref<SVGFETurbulenceElement | null>(null);
+let ripple: gsap.core.Timeline | null = null;
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const wave = (event: PointerEvent) => {
+  const image = imageRef.value;
+  const map = displacementRef.value;
+  const noise = turbulenceRef.value;
+  if (event.pointerType !== "mouse" || reduced.matches || !image || !map || !noise) return;
+  ripple?.kill();
+  const state = { strength: 0, frequency: 0.022 };
+  const apply = () => {
+    map.setAttribute("scale", String(state.strength));
+    noise.setAttribute("baseFrequency", `${state.frequency} ${state.frequency * 1.6}`);
+  };
+  image.style.filter = `url(#wave-${uid})`;
+  ripple = gsap
+    .timeline({
+      onUpdate: apply,
+      onComplete: () => {
+        image.style.filter = "";
+      },
+    })
+    .to(state, { strength: 32, duration: 0.22, ease: "power2.out" })
+    .to(state, { strength: 0, duration: 0.85, ease: "power3.out" })
+    .to(state, { frequency: 0.006, duration: 1.07, ease: "power2.out" }, 0);
+};
+
 // Tilts the picture a little towards the pointer.
 const tilt = (event: PointerEvent) => {
   const el = event.currentTarget as HTMLElement;
@@ -56,13 +88,14 @@ onMounted(async () => {
       start: "top bottom",
     },
   });
-  tl.fromTo(wrapperRef.value, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0);
-  tl.fromTo(imageRef.value, { scale: 1.2 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0);
+  tl.fromTo(wrapperRef.value, { scale: 0.86, y: 40 }, { scale: 1, y: 0, duration: 0.9, ease: "expo.out" }, 0);
+  tl.fromTo(imageRef.value, { scale: 1.35 }, { scale: 1, duration: 1.2, ease: "expo.out" }, 0);
 
   tlRef.value = tl;
 });
 
 onUnmounted(() => {
+  ripple?.kill();
   if (tlRef.value) {
     tlRef.value.kill();
     tlRef.value = null;
@@ -79,6 +112,7 @@ onUnmounted(() => {
     data-sound="click"
     data-hoversound="hover"
     v-if="props.preview"
+    @pointerenter="wave"
     @pointermove="tilt"
     @pointerleave="untilt"
   >
@@ -87,6 +121,12 @@ onUnmounted(() => {
         <div class="preview-card-image-container">
           <img :src="props.preview.thumbnail" :alt="props.preview.title" class="preview-card-image" ref="imageRef" />
         </div>
+        <svg class="preview-card-filter" aria-hidden="true">
+          <filter :id="`wave-${uid}`" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence ref="turbulenceRef" type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="3" />
+            <feDisplacementMap ref="displacementRef" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
       </div>
       <div class="preview-card-overlay">
         <div class="preview-card-edge">
@@ -165,6 +205,12 @@ onUnmounted(() => {
     flex-direction: column;
     gap: var(--space-sm);
     padding-top: var(--space-xs);
+  }
+
+  &-filter {
+    position: absolute;
+    width: 0;
+    height: 0;
   }
 
   &-tags {
