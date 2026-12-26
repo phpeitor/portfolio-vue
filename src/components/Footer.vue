@@ -168,7 +168,7 @@ const closeModal = () => {
       &-legal {
         display: flex;
         flex-direction: row;
-        gap: var(--space-md);
+        gap: var(--space-lg); // the hover shades are 8 px wider than the text on each side
       }
 
       @include mixins.mq("md") {
@@ -185,7 +185,9 @@ const closeModal = () => {
     position: relative;
 
     // The text is only ~19 px tall: widen the tap area without moving anything.
-    &::after {
+    // On ::before, because ::after is the hover shade of Clickable: sharing it
+    // shifted the shade (6/10 px at the sides, 10/-2 px top and bottom).
+    &::before {
       content: "";
       position: absolute;
       inset: -10px -6px;
